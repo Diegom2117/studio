@@ -41,7 +41,7 @@ export default function Home() {
     setMounted(true);
     const timer = setTimeout(() => {
       setShowSplash(false);
-    }, 7000); // Should match the animation duration in splash-screen.tsx
+    }, 6000); // Should match the animation duration in splash-screen.tsx
     return () => clearTimeout(timer);
   }, []);
 
@@ -347,6 +347,17 @@ export default function Home() {
                         <CardFooter className="justify-end font-bold text-lg">
                             Total Weekly Earnings: {formatCurrency(totalWeeklyEarnings)}
                         </CardFooter>
+                    </Card>
+                    <Card>
+                      <CardHeader>
+                        <CardTitle>Notes</CardTitle>
+                      </CardHeader>
+                      <CardContent>
+                         <Textarea
+                            placeholder="Write your employment notes here..."
+                            className="ruled-paper h-40 text-lg"
+                          />
+                      </CardContent>
                     </Card>
                   </div>
                 </div>
