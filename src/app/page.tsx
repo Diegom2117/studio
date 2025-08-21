@@ -1,20 +1,41 @@
 'use client';
 
-import { useState, useEffect } from 'react';
-import { Briefcase, CalendarIcon, ListChecks, Target } from 'lucide-react';
+import { useState, useEffect, useCallback } from 'react';
+import { Briefcase, CalendarIcon, ListChecks, Target, Clock, DollarSign, Trash2, Edit, Save, X } from 'lucide-react';
 import { Calendar } from '@/components/ui/calendar';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Textarea } from '@/components/ui/textarea';
 import SplashScreen from '@/components/splash-screen';
+import { Input } from '@/components/ui/input';
+import { Button } from '@/components/ui/button';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { useToast } from '@/hooks/use-toast';
 
 // In a real app, you would fetch this from your package.json
 const appVersion = "0.01";
+
+interface WorkSession {
+  id: number;
+  startTime: Date;
+  endTime: Date | null;
+  duration: number; // in seconds
+  earnings: number;
+}
 
 export default function Home() {
   const [showSplash, setShowSplash] = useState(true);
   const [mounted, setMounted] = useState(false);
   const [date, setDate] = useState<Date | undefined>(new Date());
+  const [hourlyWage, setHourlyWage] = useState<string>('25');
+  const [isClockedIn, setIsClockedIn] = useState(false);
+  const [startTime, setStartTime] = useState<Date | null>(null);
+  const [elapsedTime, setElapsedTime] = useState(0); // in seconds
+  const [workHistory, setWorkHistory] = useState<WorkSession[]>([]);
+  const [editingSessionId, setEditingSessionId] = useState<number | null>(null);
+  const [manualTime, setManualTime] = useState({ start: '', end: '' });
+
+  const { toast } = useToast();
 
   useEffect(() => {
     setMounted(true);
@@ -23,6 +44,107 @@ export default function Home() {
     }, 8000); // Should match the animation duration in splash-screen.tsx
     return () => clearTimeout(timer);
   }, []);
+
+  useEffect(() => {
+    let interval: NodeJS.Timeout | undefined;
+    if (isClockedIn && startTime) {
+      interval = setInterval(() => {
+        setElapsedTime(Math.floor((new Date().getTime() - startTime.getTime()) / 1000));
+      }, 1000);
+    }
+    return () => clearInterval(interval);
+  }, [isClockedIn, startTime]);
+
+  const handleClockIn = () => {
+    if (parseFloat(hourlyWage) > 0) {
+      setIsClockedIn(true);
+      setStartTime(new Date());
+      setElapsedTime(0);
+    } else {
+      toast({
+        title: 'Invalid Wage',
+        description: 'Please enter a valid hourly wage before clocking in.',
+        variant: 'destructive',
+      });
+    }
+  };
+
+  const handleClockOut = () => {
+    if (!startTime) return;
+    const endTime = new Date();
+    const duration = Math.floor((endTime.getTime() - startTime.getTime()) / 1000);
+    const earnings = (duration / 3600) * parseFloat(hourlyWage);
+
+    const newSession: WorkSession = {
+      id: Date.now(),
+      startTime,
+      endTime,
+      duration,
+      earnings,
+    };
+
+    setWorkHistory(prev => [newSession, ...prev]);
+    setIsClockedIn(false);
+    setStartTime(null);
+    setElapsedTime(0);
+  };
+
+  const formatTime = (seconds: number) => {
+    const h = Math.floor(seconds / 3600).toString().padStart(2, '0');
+    const m = Math.floor((seconds % 3600) / 60).toString().padStart(2, '0');
+    const s = Math.floor(seconds % 60).toString().padStart(2, '0');
+    return `${h}:${m}:${s}`;
+  };
+
+  const formatCurrency = (amount: number) => {
+    return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(amount);
+  };
+
+  const handleDeleteSession = (id: number) => {
+    setWorkHistory(prev => prev.filter(session => session.id !== id));
+  };
+
+  const handleEditSession = (session: WorkSession) => {
+    setEditingSessionId(session.id);
+    setManualTime({
+        start: session.startTime.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false }),
+        end: session.endTime?.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false }) || '',
+    });
+  };
+
+  const handleSaveEdit = (id: number) => {
+    const session = workHistory.find(s => s.id === id);
+    if (!session) return;
+    
+    const [startHour, startMinute] = manualTime.start.split(':').map(Number);
+    const [endHour, endMinute] = manualTime.end.split(':').map(Number);
+
+    if (isNaN(startHour) || isNaN(startMinute) || isNaN(endHour) || isNaN(endMinute)) {
+        toast({ title: 'Invalid Time Format', description: 'Please use HH:MM format.', variant: 'destructive' });
+        return;
+    }
+
+    const newStartTime = new Date(session.startTime);
+    newStartTime.setHours(startHour, startMinute, 0, 0);
+
+    const newEndTime = new Date(session.endTime || session.startTime);
+    newEndTime.setHours(endHour, endMinute, 0, 0);
+    
+    if (newEndTime < newStartTime) {
+        toast({ title: 'Invalid Time', description: 'End time cannot be before start time.', variant: 'destructive' });
+        return;
+    }
+
+    const duration = Math.floor((newEndTime.getTime() - newStartTime.getTime()) / 1000);
+    const earnings = (duration / 3600) * parseFloat(hourlyWage);
+    
+    setWorkHistory(prev => prev.map(s => 
+        s.id === id ? { ...s, startTime: newStartTime, endTime: newEndTime, duration, earnings } : s
+    ));
+    setEditingSessionId(null);
+  };
+
+  const totalWeeklyEarnings = workHistory.reduce((acc, session) => acc + session.earnings, 0);
 
   if (!mounted) {
     return null;
@@ -45,7 +167,7 @@ export default function Home() {
           </CardTitle>
         </CardHeader>
         <CardContent>
-          <Tabs defaultValue="calendar" className="w-full">
+          <Tabs defaultValue="employment" className="w-full">
             <TabsList className="grid w-full grid-cols-4 sm:grid-cols-4 h-auto bg-transparent p-0 gap-2">
               <TabsTrigger value="calendar" className="text-xs sm:text-sm py-2.5 flex items-center gap-2 data-[state=active]:shadow-inner data-[state=active]:bg-primary/20 data-[state=active]:text-primary-foreground"><CalendarIcon className="size-4" /> Calendar</TabsTrigger>
               <TabsTrigger value="goals" className="text-xs sm:text-sm py-2.5 flex items-center gap-2 data-[state=active]:shadow-inner data-[state=active]:bg-primary/20 data-[state=active]:text-primary-foreground"><Target className="size-4" /> Goals</TabsTrigger>
@@ -118,17 +240,116 @@ export default function Home() {
               </TabsContent>
 
               <TabsContent value="employment">
-                <Card className="border-none shadow-none bg-transparent">
-                  <CardHeader>
-                    <CardTitle className="font-headline text-2xl text-foreground/80">My Employment</CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    <Textarea
-                      placeholder=""
-                      className="ruled-paper h-80 text-lg"
-                    />
-                  </CardContent>
-                </Card>
+                <div className="grid md:grid-cols-2 gap-8 items-start">
+                  <div className="space-y-6">
+                    <Card>
+                      <CardHeader>
+                        <CardTitle>Wage Calculator</CardTitle>
+                        <CardDescription>Enter your hourly wage and clock in to start tracking.</CardDescription>
+                      </CardHeader>
+                      <CardContent className="space-y-4">
+                        <div className="flex items-center gap-2">
+                           <DollarSign className="size-5 text-muted-foreground" />
+                           <Input 
+                            type="number" 
+                            placeholder="Hourly Wage" 
+                            value={hourlyWage}
+                            onChange={(e) => setHourlyWage(e.target.value)}
+                            disabled={isClockedIn}
+                            className="max-w-xs"
+                           />
+                        </div>
+                         <div className="flex gap-2">
+                          <Button onClick={handleClockIn} disabled={isClockedIn} className="w-full">Clock In</Button>
+                          <Button onClick={handleClockOut} disabled={!isClockedIn} variant="destructive" className="w-full">Clock Out</Button>
+                        </div>
+                      </CardContent>
+                    </Card>
+                    {isClockedIn && (
+                       <Card className="bg-primary/10 border-primary/50">
+                        <CardHeader>
+                          <CardTitle>Current Session</CardTitle>
+                        </CardHeader>
+                        <CardContent className="space-y-4 text-center">
+                          <div className="flex items-center justify-center gap-4">
+                              <Clock className="size-8 text-primary" />
+                              <p className="text-4xl font-bold font-mono tracking-wider">{formatTime(elapsedTime)}</p>
+                          </div>
+                          <div className="flex items-center justify-center gap-4">
+                            <DollarSign className="size-8 text-primary" />
+                            <p className="text-4xl font-bold font-mono tracking-wider">{formatCurrency((elapsedTime / 3600) * parseFloat(hourlyWage))}</p>
+                          </div>
+                        </CardContent>
+                      </Card>
+                    )}
+                  </div>
+
+                  <div className="space-y-6">
+                    <Card>
+                        <CardHeader>
+                          <CardTitle>Work History</CardTitle>
+                          <CardDescription>A log of your work sessions for the week.</CardDescription>
+                        </CardHeader>
+                        <CardContent>
+                          <div className="max-h-80 overflow-y-auto">
+                            <Table>
+                              <TableHeader>
+                                <TableRow>
+                                  <TableHead>Date</TableHead>
+                                  <TableHead>Time</TableHead>
+                                  <TableHead>Duration</TableHead>
+                                  <TableHead>Earned</TableHead>
+                                  <TableHead className="text-right">Actions</TableHead>
+                                </TableRow>
+                              </TableHeader>
+                              <TableBody>
+                                {workHistory.length === 0 && (
+                                    <TableRow>
+                                        <TableCell colSpan={5} className="text-center text-muted-foreground">No sessions yet.</TableCell>
+                                    </TableRow>
+                                )}
+                                {workHistory.map(session => (
+                                  <TableRow key={session.id}>
+                                    {editingSessionId === session.id ? (
+                                        <>
+                                            <TableCell colSpan={2}>
+                                                <div className="flex items-center gap-1">
+                                                <Input type="time" value={manualTime.start} onChange={(e) => setManualTime(t => ({...t, start: e.target.value}))} className="h-8 w-24"/>
+                                                <span>-</span>
+                                                <Input type="time" value={manualTime.end} onChange={(e) => setManualTime(t => ({...t, end: e.target.value}))} className="h-8 w-24"/>
+                                                </div>
+                                            </TableCell>
+                                            <TableCell>{formatTime(session.duration)}</TableCell>
+                                            <TableCell>{formatCurrency(session.earnings)}</TableCell>
+                                            <TableCell className="text-right">
+                                                <Button variant="ghost" size="icon" onClick={() => handleSaveEdit(session.id)}><Save className="size-4"/></Button>
+                                                <Button variant="ghost" size="icon" onClick={() => setEditingSessionId(null)}><X className="size-4"/></Button>
+                                            </TableCell>
+                                        </>
+                                    ) : (
+                                        <>
+                                            <TableCell>{session.startTime.toLocaleDateString()}</TableCell>
+                                            <TableCell>{session.startTime.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})} - {session.endTime?.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}</TableCell>
+                                            <TableCell>{formatTime(session.duration)}</TableCell>
+                                            <TableCell>{formatCurrency(session.earnings)}</TableCell>
+                                            <TableCell className="text-right">
+                                              <Button variant="ghost" size="icon" onClick={() => handleEditSession(session)}><Edit className="size-4"/></Button>
+                                              <Button variant="ghost" size="icon" onClick={() => handleDeleteSession(session.id)}><Trash2 className="size-4"/></Button>
+                                            </TableCell>
+                                        </>
+                                    )}
+                                  </TableRow>
+                                ))}
+                              </TableBody>
+                            </Table>
+                          </div>
+                        </CardContent>
+                        <CardFooter className="justify-end font-bold text-lg">
+                            Total Weekly Earnings: {formatCurrency(totalWeeklyEarnings)}
+                        </CardFooter>
+                    </Card>
+                  </div>
+                </div>
               </TabsContent>
             </div>
           </Tabs>
