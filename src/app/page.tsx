@@ -34,6 +34,10 @@ interface WorkSession {
   earnings: number;
 }
 
+interface MonthlyNotes {
+  [key: string]: string; // Key is 'YYYY-MM'
+}
+
 export default function Home() {
   const [showSplash, setShowSplash] = useState(true);
   const [mounted, setMounted] = useState(false);
@@ -46,6 +50,9 @@ export default function Home() {
   const [editingSessionId, setEditingSessionId] = useState<number | null>(null);
   const [manualTime, setManualTime] = useState({ start: '', end: '' });
   const [manualEntry, setManualEntry] = useState({ date: new Date().toISOString().split('T')[0], start: '', end: '' });
+  const [monthlyNotes, setMonthlyNotes] = useState<MonthlyNotes>({});
+  
+  const currentMonthKey = date ? `${date.getFullYear()}-${date.getMonth()}` : '';
 
   const { toast } = useToast();
 
@@ -208,6 +215,14 @@ export default function Home() {
     });
   };
 
+  const handleMonthlyNotesChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
+    if (!currentMonthKey) return;
+    setMonthlyNotes(prev => ({
+      ...prev,
+      [currentMonthKey]: e.target.value
+    }));
+  };
+
   const totalWeeklyEarnings = workHistory.reduce((acc, session) => acc + session.earnings, 0);
 
   if (!mounted) {
@@ -261,13 +276,16 @@ export default function Home() {
                          <Card className="border-none shadow-none bg-transparent">
                           <CardHeader>
                             <CardTitle className="font-headline text-2xl text-foreground/80">
-                                {date ? `Notes for ${date.toLocaleDateString()}` : 'Select a date'}
+                                Monthly Notes
                             </CardTitle>
                           </CardHeader>
                           <CardContent>
                             <Textarea
-                              placeholder="Write your notes here..."
+                              placeholder="Write your notes for the month here..."
                               className="ruled-paper h-80 text-lg p-4 pt-2"
+                              value={monthlyNotes[currentMonthKey] || ''}
+                              onChange={handleMonthlyNotesChange}
+                              disabled={!date}
                             />
                           </CardContent>
                         </Card>
