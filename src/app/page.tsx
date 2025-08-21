@@ -267,7 +267,7 @@ export default function Home() {
                           <CardContent>
                             <Textarea
                               placeholder="Write your notes here..."
-                              className="ruled-paper h-80 text-lg"
+                              className="ruled-paper h-80 text-lg p-4 pt-2"
                             />
                           </CardContent>
                         </Card>
@@ -283,7 +283,7 @@ export default function Home() {
                   <CardContent>
                     <Textarea
                       placeholder=""
-                      className="ruled-paper h-80 text-lg"
+                      className="ruled-paper h-80 text-lg p-4 pt-2"
                     />
                   </CardContent>
                 </Card>
@@ -297,7 +297,7 @@ export default function Home() {
                   <CardContent>
                     <Textarea
                       placeholder=""
-                      className="ruled-paper h-80 text-lg"
+                      className="ruled-paper h-80 text-lg p-4 pt-2"
                     />
                   </CardContent>
                 </Card>
@@ -378,7 +378,7 @@ export default function Home() {
                       <CardContent>
                          <Textarea
                             placeholder="Write your employment notes here..."
-                            className="ruled-paper h-40 text-lg"
+                            className="ruled-paper h-40 text-lg p-4 pt-2"
                           />
                       </CardContent>
                     </Card>

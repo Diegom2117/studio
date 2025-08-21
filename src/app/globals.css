@@ -70,16 +70,14 @@
 
 @layer utilities {
   .ruled-paper {
-    @apply p-4 bg-card rounded-md;
+    @apply bg-card rounded-md;
     background-image: linear-gradient(to bottom, hsl(var(--border)) 1px, transparent 1px);
     background-size: 100% 1.75rem;
     border: none;
     resize: none;
+    line-height: 1.75rem !important;
   }
-  .ruled-paper.text-lg {
-      line-height: 1.75rem !important;
-  }
-
+  
   .ruled-paper:focus-visible {
     outline: none;
     box-shadow: none;
