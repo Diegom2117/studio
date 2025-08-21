@@ -4,7 +4,6 @@ import { cn } from '@/lib/utils';
 import React from 'react';
 
 const SplashScreen: React.FC = () => {
-  const textPath = "M20,50 C20,50 100,50 100,50 M110,50 C110,50 190,50 190,50 M200,50 C200,50 280,50 280,50 M290,50 C290,50 370,50 370,50 M380,50 C380,50 460,50 460,50 M20,70 C20,70 480,70 480,70";
   const pathLength = 1000;
 
   return (
@@ -12,11 +11,11 @@ const SplashScreen: React.FC = () => {
       className={cn(
         'fixed inset-0 z-50 flex flex-col items-center justify-center bg-card animate-out fade-out duration-500',
       )}
-      style={{ animationDelay: '3s', animationFillMode: 'forwards' }}
+      style={{ animationDelay: '4.5s', animationFillMode: 'forwards' }}
     >
       <svg
-        viewBox="0 0 500 100"
-        className="w-11/12 max-w-lg"
+        viewBox="0 0 600 100"
+        className="w-11/12 max-w-2xl"
         xmlns="http://www.w3.org/2000/svg"
       >
         <style>
@@ -41,7 +40,7 @@ const SplashScreen: React.FC = () => {
                 font-size: 24px;
                 fill: hsl(var(--primary-foreground));
                 opacity: 0;
-                animation: fill-in 1s ease-in forwards 2.5s;
+                animation: fill-in 1.5s ease-in forwards 3s;
             }
             @keyframes fill-in {
                 to {
@@ -51,7 +50,7 @@ const SplashScreen: React.FC = () => {
           `}
         </style>
         <defs>
-            <path id="path1" d="M25,35 H475" />
+            <path id="path1" d="M25,50 H575" />
         </defs>
         
         <text className="text-fill" dy="-5">
@@ -60,7 +59,7 @@ const SplashScreen: React.FC = () => {
             </textPath>
         </text>
 
-        <path className="writing-path" fill="none" d="M25,35 H475" />
+        <path className="writing-path" fill="none" d="M25,50 H575" />
 
       </svg>
     </div>
