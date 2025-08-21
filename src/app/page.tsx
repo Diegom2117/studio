@@ -8,6 +8,9 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Textarea } from '@/components/ui/textarea';
 import SplashScreen from '@/components/splash-screen';
 
+// In a real app, you would fetch this from your package.json
+const appVersion = "0.1.0";
+
 export default function Home() {
   const [showSplash, setShowSplash] = useState(true);
   const [mounted, setMounted] = useState(false);
@@ -30,6 +33,10 @@ export default function Home() {
 
   return (
     <main className="flex min-h-screen flex-col items-center justify-center p-4 md:p-8 font-body">
+      <div className="absolute top-4 text-center text-xs text-muted-foreground">
+        <p>Developed by diego</p>
+        <p>Version: {appVersion}</p>
+      </div>
       <Card className="w-full max-w-4xl shadow-2xl rounded-lg border-2 border-black/5 bg-card">
         <CardHeader className="pb-2">
           <CardTitle className="text-center text-5xl font-headline font-bold text-foreground/80" style={{ fontFamily: "'Dancing Script', cursive" }}>
