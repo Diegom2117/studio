@@ -14,6 +14,7 @@ const appVersion = "0.01";
 export default function Home() {
   const [showSplash, setShowSplash] = useState(true);
   const [mounted, setMounted] = useState(false);
+  const [date, setDate] = useState<Date | undefined>(new Date());
 
   useEffect(() => {
     setMounted(true);
@@ -53,22 +54,38 @@ export default function Home() {
 
             <div className="mt-4 border-t-2 border-dashed border-border pt-4">
               <TabsContent value="calendar">
-                <Card className="border-none shadow-none bg-transparent">
-                  <CardContent className="p-0 flex justify-center">
-                    <Calendar
-                      mode="single"
-                      selected={new Date()}
-                      className="rounded-md"
-                      classNames={{
-                        head_cell: "text-muted-foreground font-semibold text-sm",
-                        cell: "text-center text-sm p-0 relative [&:has([aria-selected])]:bg-primary/20 first:[&:has([aria-selected])]:rounded-l-md last:[&:has([aria-selected])]:rounded-r-md focus-within:relative focus-within:z-20",
-                        day: "h-10 w-10 p-0 font-normal aria-selected:opacity-100",
-                        day_selected: "bg-primary text-primary-foreground hover:bg-primary hover:text-primary-foreground focus:bg-primary focus:text-primary-foreground",
-                        day_today: "bg-accent/50 text-accent-foreground",
-                      }}
-                    />
-                  </CardContent>
-                </Card>
+                <div className="grid md:grid-cols-2 gap-8">
+                    <div className="flex justify-center">
+                        <Calendar
+                          mode="single"
+                          selected={date}
+                          onSelect={setDate}
+                          className="rounded-md"
+                           classNames={{
+                            head_cell: "text-muted-foreground font-semibold text-sm",
+                            cell: "text-center text-sm p-0 relative [&:has([aria-selected])]:bg-primary/20 first:[&:has([aria-selected])]:rounded-l-md last:[&:has([aria-selected])]:rounded-r-md focus-within:relative focus-within:z-20",
+                            day: "h-10 w-10 p-0 font-normal aria-selected:opacity-100",
+                            day_selected: "bg-primary text-primary-foreground hover:bg-primary hover:text-primary-foreground focus:bg-primary focus:text-primary-foreground",
+                            day_today: "bg-accent/50 text-accent-foreground",
+                          }}
+                        />
+                    </div>
+                    <div>
+                         <Card className="border-none shadow-none bg-transparent">
+                          <CardHeader>
+                            <CardTitle className="font-headline text-2xl text-foreground/80">
+                                {date ? `Notes for ${date.toLocaleDateString()}` : 'Select a date'}
+                            </CardTitle>
+                          </CardHeader>
+                          <CardContent>
+                            <Textarea
+                              placeholder="Write your notes here..."
+                              className="ruled-paper h-80 text-lg"
+                            />
+                          </CardContent>
+                        </Card>
+                    </div>
+                </div>
               </TabsContent>
 
               <TabsContent value="goals">
