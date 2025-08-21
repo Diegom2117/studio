@@ -14,8 +14,8 @@ import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
 
 const FormSchema = z.object({
-  userProfile: z.string().min(20, {
-    message: 'Please tell us a bit more about your lifestyle and habits (at least 20 characters).',
+  userProfile: z.string().min(1, {
+    message: 'Please tell us a bit more about your lifestyle and habits.',
   }),
   specificConcerns: z.string().optional(),
 });
@@ -77,7 +77,7 @@ export default function WellnessGenerator() {
                     <FormLabel className="font-headline font-semibold">Your Profile</FormLabel>
                     <FormControl>
                       <Textarea
-                        placeholder="e.g., I'm a 30-year-old software developer who sits most of the day. I try to eat healthy but often skip breakfast. I want to have more energy."
+                        placeholder="Describe your lifestyle, habits, and goals..."
                         className="resize-none h-32"
                         {...field}
                       />
@@ -94,7 +94,7 @@ export default function WellnessGenerator() {
                     <FormLabel className="font-headline font-semibold">Specific Concerns (Optional)</FormLabel>
                     <FormControl>
                       <Textarea
-                        placeholder="e.g., Trouble sleeping, stress from work, healthier snack ideas..."
+                        placeholder="Any specific concerns?"
                         className="resize-none"
                         {...field}
                       />
