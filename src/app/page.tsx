@@ -41,7 +41,7 @@ export default function Home() {
     setMounted(true);
     const timer = setTimeout(() => {
       setShowSplash(false);
-    }, 8000); // Should match the animation duration in splash-screen.tsx
+    }, 7000); // Should match the animation duration in splash-screen.tsx
     return () => clearTimeout(timer);
   }, []);
 
