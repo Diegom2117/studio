@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { CalendarIcon, ListChecks, Target } from 'lucide-react';
+import { Briefcase, CalendarIcon, ListChecks, Target } from 'lucide-react';
 import { Calendar } from '@/components/ui/calendar';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -46,10 +46,11 @@ export default function Home() {
         </CardHeader>
         <CardContent>
           <Tabs defaultValue="calendar" className="w-full">
-            <TabsList className="grid w-full grid-cols-3 sm:grid-cols-3 h-auto bg-transparent p-0 gap-2">
+            <TabsList className="grid w-full grid-cols-4 sm:grid-cols-4 h-auto bg-transparent p-0 gap-2">
               <TabsTrigger value="calendar" className="text-xs sm:text-sm py-2.5 flex items-center gap-2 data-[state=active]:shadow-inner data-[state=active]:bg-primary/20 data-[state=active]:text-primary-foreground"><CalendarIcon className="size-4" /> Calendar</TabsTrigger>
               <TabsTrigger value="goals" className="text-xs sm:text-sm py-2.5 flex items-center gap-2 data-[state=active]:shadow-inner data-[state=active]:bg-primary/20 data-[state=active]:text-primary-foreground"><Target className="size-4" /> Goals</TabsTrigger>
               <TabsTrigger value="wellness" className="text-xs sm:text-sm py-2.5 flex items-center gap-2 data-[state=active]:shadow-inner data-[state=active]:bg-primary/20 data-[state=active]:text-primary-foreground"><ListChecks className="size-4" /> Wellness</TabsTrigger>
+              <TabsTrigger value="employment" className="text-xs sm:text-sm py-2.5 flex items-center gap-2 data-[state=active]:shadow-inner data-[state=active]:bg-primary/20 data-[state=active]:text-primary-foreground"><Briefcase className="size-4" /> Employment</TabsTrigger>
             </TabsList>
 
             <div className="mt-4 border-t-2 border-dashed border-border pt-4">
@@ -106,6 +107,20 @@ export default function Home() {
                 <Card className="border-none shadow-none bg-transparent">
                   <CardHeader>
                     <CardTitle className="font-headline text-2xl text-foreground/80">My Wellness Plan</CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <Textarea
+                      placeholder=""
+                      className="ruled-paper h-80 text-lg"
+                    />
+                  </CardContent>
+                </Card>
+              </TabsContent>
+
+              <TabsContent value="employment">
+                <Card className="border-none shadow-none bg-transparent">
+                  <CardHeader>
+                    <CardTitle className="font-headline text-2xl text-foreground/80">My Employment</CardTitle>
                   </CardHeader>
                   <CardContent>
                     <Textarea
