@@ -3,7 +3,7 @@ import './globals.css';
 import { Toaster } from "@/components/ui/toaster"
 
 export const metadata: Metadata = {
-  title: 'PaperNote',
+  title: 'BLISS',
   description: 'Your digital notebook for goals, wellness, and planning.',
 };
 

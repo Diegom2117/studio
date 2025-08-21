@@ -9,7 +9,7 @@ import { Textarea } from '@/components/ui/textarea';
 import SplashScreen from '@/components/splash-screen';
 
 // In a real app, you would fetch this from your package.json
-const appVersion = "0.1.0";
+const appVersion = "0.01";
 
 export default function Home() {
   const [showSplash, setShowSplash] = useState(true);
@@ -40,7 +40,7 @@ export default function Home() {
       <Card className="w-full max-w-4xl shadow-2xl rounded-lg border-2 border-black/5 bg-card">
         <CardHeader className="pb-2">
           <CardTitle className="text-center text-5xl font-headline font-bold text-foreground/80" style={{ fontFamily: "'Dancing Script', cursive" }}>
-            PaperNote
+            BLISS
           </CardTitle>
         </CardHeader>
         <CardContent>
@@ -48,7 +48,7 @@ export default function Home() {
             <TabsList className="grid w-full grid-cols-3 sm:grid-cols-3 h-auto bg-transparent p-0 gap-2">
               <TabsTrigger value="calendar" className="text-xs sm:text-sm py-2.5 flex items-center gap-2 data-[state=active]:shadow-inner data-[state=active]:bg-primary/20 data-[state=active]:text-primary-foreground"><CalendarIcon className="size-4" /> Calendar</TabsTrigger>
               <TabsTrigger value="goals" className="text-xs sm:text-sm py-2.5 flex items-center gap-2 data-[state=active]:shadow-inner data-[state=active]:bg-primary/20 data-[state=active]:text-primary-foreground"><Target className="size-4" /> Goals</TabsTrigger>
-              <TabsTrigger value="fitness" className="text-xs sm:text-sm py-2.5 flex items-center gap-2 data-[state=active]:shadow-inner data-[state=active]:bg-primary/20 data-[state=active]:text-primary-foreground"><ListChecks className="size-4" /> Fitness</TabsTrigger>
+              <TabsTrigger value="wellness" className="text-xs sm:text-sm py-2.5 flex items-center gap-2 data-[state=active]:shadow-inner data-[state=active]:bg-primary/20 data-[state=active]:text-primary-foreground"><ListChecks className="size-4" /> Wellness</TabsTrigger>
             </TabsList>
 
             <div className="mt-4 border-t-2 border-dashed border-border pt-4">
@@ -78,21 +78,21 @@ export default function Home() {
                   </CardHeader>
                   <CardContent>
                     <Textarea
-                      placeholder="Write down your weekly and monthly goals..."
+                      placeholder=""
                       className="ruled-paper h-80 text-lg"
                     />
                   </CardContent>
                 </Card>
               </TabsContent>
 
-              <TabsContent value="fitness">
+              <TabsContent value="wellness">
                 <Card className="border-none shadow-none bg-transparent">
                   <CardHeader>
-                    <CardTitle className="font-headline text-2xl text-foreground/80">Fitness Plan</CardTitle>
+                    <CardTitle className="font-headline text-2xl text-foreground/80">My Wellness Plan</CardTitle>
                   </CardHeader>
                   <CardContent>
                     <Textarea
-                      placeholder="Detail your workout routines and fitness schedule..."
+                      placeholder=""
                       className="ruled-paper h-80 text-lg"
                     />
                   </CardContent>
