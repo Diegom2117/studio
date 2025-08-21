@@ -14,8 +14,8 @@ const SplashScreen: React.FC = () => {
       style={{ animationDelay: '4.5s', animationFillMode: 'forwards' }}
     >
       <svg
-        viewBox="0 0 600 100"
-        className="w-11/12 max-w-2xl"
+        viewBox="0 0 800 100"
+        className="w-11/12 max-w-4xl"
         xmlns="http://www.w3.org/2000/svg"
       >
         <style>
@@ -50,7 +50,7 @@ const SplashScreen: React.FC = () => {
           `}
         </style>
         <defs>
-            <path id="path1" d="M25,50 H575" />
+            <path id="path1" d="M25,50 H775" />
         </defs>
         
         <text className="text-fill" dy="-5">
@@ -59,7 +59,7 @@ const SplashScreen: React.FC = () => {
             </textPath>
         </text>
 
-        <path className="writing-path" fill="none" d="M25,50 H575" />
+        <path className="writing-path" fill="none" d="M25,50 H775" />
 
       </svg>
     </div>
