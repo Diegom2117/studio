@@ -4,7 +4,6 @@ import { useState, useEffect, useCallback } from 'react';
 import { Briefcase, CalendarIcon, ListChecks, Target, Clock, DollarSign, Trash2, Edit, Save, X, PlusCircle, AlertTriangle } from 'lucide-react';
 import { Calendar } from '@/components/ui/calendar';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Textarea } from '@/components/ui/textarea';
 import SplashScreen from '@/components/splash-screen';
 import { Input } from '@/components/ui/input';
@@ -38,9 +37,12 @@ interface MonthlyNotes {
   [key: string]: string; // Key is 'YYYY-MM'
 }
 
+type ActiveTab = 'calendar' | 'goals' | 'wellness' | 'employment';
+
 export default function Home() {
   const [showSplash, setShowSplash] = useState(true);
   const [mounted, setMounted] = useState(false);
+  const [activeTab, setActiveTab] = useState<ActiveTab>('employment');
   const [date, setDate] = useState<Date | undefined>(new Date());
   const [hourlyWage, setHourlyWage] = useState<string>('25');
   const [isClockedIn, setIsClockedIn] = useState(false);
@@ -225,6 +227,16 @@ export default function Home() {
 
   const totalWeeklyEarnings = workHistory.reduce((acc, session) => acc + session.earnings, 0);
 
+  const NavButton = ({ tab, children }: { tab: ActiveTab; children: React.ReactNode }) => (
+    <Button 
+      variant={activeTab === tab ? 'default' : 'ghost'} 
+      onClick={() => setActiveTab(tab)}
+      className="text-xs sm:text-sm py-2.5 flex items-center gap-2 data-[state=active]:shadow-inner data-[state=active]:bg-primary/20 data-[state=active]:text-primary-foreground"
+    >
+      {children}
+    </Button>
+  );
+
   if (!mounted) {
     return null;
   }
@@ -240,256 +252,253 @@ export default function Home() {
         <p>Version: {appVersion}</p>
       </div>
       <Card className="w-full max-w-5xl shadow-2xl rounded-lg border-2 border-black/5 bg-card">
-        <CardHeader className="pb-2">
-          <CardTitle className="text-center text-5xl font-headline font-bold text-foreground/80" style={{ fontFamily: "'Dancing Script', cursive" }}>
-            BLISS
-          </CardTitle>
+        <CardHeader className="pb-2 flex-row items-center justify-between">
+            <CardTitle className="text-5xl font-headline font-bold text-foreground/80" style={{ fontFamily: "'Dancing Script', cursive" }}>
+                BLISS
+            </CardTitle>
+            <div className="flex gap-2">
+                <NavButton tab="calendar"><CalendarIcon className="size-4" /> Calendar</NavButton>
+                <NavButton tab="goals"><Target className="size-4" /> Goals</NavButton>
+                <NavButton tab="wellness"><ListChecks className="size-4" /> Wellness</NavButton>
+                <NavButton tab="employment"><Briefcase className="size-4" /> Employment</NavButton>
+            </div>
         </CardHeader>
         <CardContent>
-          <Tabs defaultValue="employment" className="w-full">
-            <TabsList className="grid w-full grid-cols-4 sm:grid-cols-4 h-auto bg-transparent p-0 gap-2">
-              <TabsTrigger value="calendar" className="text-xs sm:text-sm py-2.5 flex items-center gap-2 data-[state=active]:shadow-inner data-[state=active]:bg-primary/20 data-[state=active]:text-primary-foreground"><CalendarIcon className="size-4" /> Calendar</TabsTrigger>
-              <TabsTrigger value="goals" className="text-xs sm:text-sm py-2.5 flex items-center gap-2 data-[state=active]:shadow-inner data-[state=active]:bg-primary/20 data-[state=active]:text-primary-foreground"><Target className="size-4" /> Goals</TabsTrigger>
-              <TabsTrigger value="wellness" className="text-xs sm:text-sm py-2.5 flex items-center gap-2 data-[state=active]:shadow-inner data-[state=active]:bg-primary/20 data-[state=active]:text-primary-foreground"><ListChecks className="size-4" /> Wellness</TabsTrigger>
-              <TabsTrigger value="employment" className="text-xs sm:text-sm py-2.5 flex items-center gap-2 data-[state=active]:shadow-inner data-[state=active]:bg-primary/20 data-[state=active]:text-primary-foreground"><Briefcase className="size-4" /> Employment</TabsTrigger>
-            </TabsList>
-
-            <div className="mt-4 border-t-2 border-dashed border-border pt-4">
-              <TabsContent value="calendar">
-                <div className="grid md:grid-cols-2 gap-8">
-                    <div className="flex justify-center">
-                        <Calendar
-                          mode="single"
-                          selected={date}
-                          onSelect={setDate}
-                          className="rounded-md"
-                           classNames={{
-                            head_cell: "text-muted-foreground font-semibold text-sm",
-                            cell: "text-center text-sm p-0 relative [&:has([aria-selected])]:bg-primary/20 first:[&:has([aria-selected])]:rounded-l-md last:[&:has([aria-selected])]:rounded-r-md focus-within:relative focus-within:z-20",
-                            day: "h-10 w-10 p-0 font-normal aria-selected:opacity-100",
-                            day_selected: "bg-primary text-primary-foreground hover:bg-primary hover:text-primary-foreground focus:bg-primary focus:text-primary-foreground",
-                            day_today: "bg-accent/50 text-accent-foreground",
-                          }}
-                        />
-                    </div>
-                    <div>
-                         <Card className="border-none shadow-none bg-transparent">
-                          <CardHeader>
-                            <CardTitle className="font-headline text-2xl text-foreground/80">
-                                Monthly Notes
-                            </CardTitle>
-                          </CardHeader>
-                          <CardContent>
-                            <Textarea
-                              placeholder="Write your notes for the month here..."
-                              className="ruled-paper h-80 text-lg p-4 pt-2"
-                              value={monthlyNotes[currentMonthKey] || ''}
-                              onChange={handleMonthlyNotesChange}
-                              disabled={!date}
-                            />
-                          </CardContent>
-                        </Card>
-                    </div>
-                </div>
-              </TabsContent>
-
-              <TabsContent value="goals">
-                 <Card className="border-none shadow-none bg-transparent">
-                  <CardHeader>
-                    <CardTitle className="font-headline text-2xl text-foreground/80">My Goals</CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    <Textarea
-                      placeholder=""
-                      className="ruled-paper h-80 text-lg p-4 pt-2"
-                    />
-                  </CardContent>
-                </Card>
-              </TabsContent>
-
-              <TabsContent value="wellness">
-                <Card className="border-none shadow-none bg-transparent">
-                  <CardHeader>
-                    <CardTitle className="font-headline text-2xl text-foreground/80">My Wellness Plan</CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    <Textarea
-                      placeholder=""
-                      className="ruled-paper h-80 text-lg p-4 pt-2"
-                    />
-                  </CardContent>
-                </Card>
-              </TabsContent>
-
-              <TabsContent value="employment">
-                <div className="grid md:grid-cols-2 gap-8 items-start">
-                  <div className="space-y-6">
-                    <Card>
-                      <CardHeader>
-                        <CardTitle>Wage Calculator</CardTitle>
-                        <CardDescription>Enter your hourly wage and clock in to start tracking.</CardDescription>
-                      </CardHeader>
-                      <CardContent className="space-y-4">
-                        <div className="flex items-center gap-2">
-                           <DollarSign className="size-5 text-muted-foreground" />
-                           <Input 
-                            type="number" 
-                            placeholder="Hourly Wage" 
-                            value={hourlyWage}
-                            onChange={(e) => setHourlyWage(e.target.value)}
-                            disabled={isClockedIn}
-                            className="max-w-xs"
-                           />
-                        </div>
-                         <div className="flex gap-2">
-                          <Button onClick={handleClockIn} disabled={isClockedIn} className="w-full">Clock In</Button>
-                          <Button onClick={handleClockOut} disabled={!isClockedIn} variant="destructive" className="w-full">Clock Out</Button>
-                        </div>
-                      </CardContent>
-                    </Card>
-                    {isClockedIn && (
-                       <Card className="bg-primary/10 border-primary/50">
-                        <CardHeader>
-                          <CardTitle>Current Session</CardTitle>
+          <div className="mt-4 border-t-2 border-dashed border-border pt-4">
+            {activeTab === 'calendar' && (
+              <div className="grid md:grid-cols-2 gap-8">
+                  <div className="flex justify-center">
+                      <Calendar
+                        mode="single"
+                        selected={date}
+                        onSelect={setDate}
+                        className="rounded-md"
+                         classNames={{
+                          head_cell: "text-muted-foreground font-semibold text-sm",
+                          cell: "text-center text-sm p-0 relative [&:has([aria-selected])]:bg-primary/20 first:[&:has([aria-selected])]:rounded-l-md last:[&:has([aria-selected])]:rounded-r-md focus-within:relative focus-within:z-20",
+                          day: "h-10 w-10 p-0 font-normal aria-selected:opacity-100",
+                          day_selected: "bg-primary text-primary-foreground hover:bg-primary hover:text-primary-foreground focus:bg-primary focus:text-primary-foreground",
+                          day_today: "bg-accent/50 text-accent-foreground",
+                        }}
+                      />
+                  </div>
+                  <div>
+                       <Card className="border-none shadow-none bg-transparent">
+                        <CardHeader className="p-0">
+                          <CardTitle className="font-headline text-2xl text-foreground/80">
+                              Monthly Notes
+                          </CardTitle>
                         </CardHeader>
-                        <CardContent className="space-y-4 text-center">
-                          <div className="flex items-center justify-center gap-4">
-                              <Clock className="size-8 text-primary" />
-                              <p className="text-4xl font-bold font-mono tracking-wider">{formatTime(elapsedTime)}</p>
-                          </div>
-                          <div className="flex items-center justify-center gap-4">
-                            <DollarSign className="size-8 text-primary" />
-                            <p className="text-4xl font-bold font-mono tracking-wider">{formatCurrency((elapsedTime / 3600) * parseFloat(hourlyWage))}</p>
-                          </div>
+                        <CardContent className="p-0 mt-4">
+                          <Textarea
+                            placeholder="Write your notes for the month here..."
+                            className="ruled-paper h-80 text-lg p-4 pt-2"
+                            value={monthlyNotes[currentMonthKey] || ''}
+                            onChange={handleMonthlyNotesChange}
+                            disabled={!date}
+                          />
                         </CardContent>
                       </Card>
-                    )}
-                     <Card>
+                  </div>
+              </div>
+            )}
+
+            {activeTab === 'goals' && (
+               <Card className="border-none shadow-none bg-transparent">
+                <CardHeader className="p-0">
+                  <CardTitle className="font-headline text-2xl text-foreground/80">My Goals</CardTitle>
+                </CardHeader>
+                <CardContent className="p-0 mt-4">
+                  <Textarea
+                    placeholder=""
+                    className="ruled-paper h-80 text-lg p-4 pt-2"
+                  />
+                </CardContent>
+              </Card>
+            )}
+
+            {activeTab === 'wellness' && (
+              <Card className="border-none shadow-none bg-transparent">
+                <CardHeader className="p-0">
+                  <CardTitle className="font-headline text-2xl text-foreground/80">My Wellness Plan</CardTitle>
+                </CardHeader>
+                <CardContent className="p-0 mt-4">
+                  <Textarea
+                    placeholder=""
+                    className="ruled-paper h-80 text-lg p-4 pt-2"
+                  />
+                </CardContent>
+              </Card>
+            )}
+
+            {activeTab === 'employment' && (
+              <div className="grid md:grid-cols-2 gap-8 items-start">
+                <div className="space-y-6">
+                  <Card>
+                    <CardHeader>
+                      <CardTitle>Wage Calculator</CardTitle>
+                      <CardDescription>Enter your hourly wage and clock in to start tracking.</CardDescription>
+                    </CardHeader>
+                    <CardContent className="space-y-4">
+                      <div className="flex items-center gap-2">
+                         <DollarSign className="size-5 text-muted-foreground" />
+                         <Input 
+                          type="number" 
+                          placeholder="Hourly Wage" 
+                          value={hourlyWage}
+                          onChange={(e) => setHourlyWage(e.target.value)}
+                          disabled={isClockedIn}
+                          className="max-w-xs"
+                         />
+                      </div>
+                       <div className="flex gap-2">
+                        <Button onClick={handleClockIn} disabled={isClockedIn} className="w-full">Clock In</Button>
+                        <Button onClick={handleClockOut} disabled={!isClockedIn} variant="destructive" className="w-full">Clock Out</Button>
+                      </div>
+                    </CardContent>
+                  </Card>
+                  {isClockedIn && (
+                     <Card className="bg-primary/10 border-primary/50">
                       <CardHeader>
-                        <CardTitle>Add a Session Manually</CardTitle>
-                        <CardDescription>Forgot to clock in? Add your session here.</CardDescription>
+                        <CardTitle>Current Session</CardTitle>
                       </CardHeader>
-                      <CardContent className="space-y-4">
-                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                            <div>
-                                <label className="text-sm font-medium">Date</label>
-                                <Input type="date" value={manualEntry.date} onChange={e => setManualEntry(m => ({...m, date: e.target.value}))} />
-                            </div>
-                            <div className="grid grid-cols-2 gap-2">
-                                <div>
-                                    <label className="text-sm font-medium">Start</label>
-                                    <Input type="time" value={manualEntry.start} onChange={e => setManualEntry(m => ({...m, start: e.target.value}))} />
-                                </div>
-                                <div>
-                                    <label className="text-sm font-medium">End</label>
-                                    <Input type="time" value={manualEntry.end} onChange={e => setManualEntry(m => ({...m, end: e.target.value}))} />
-                                </div>
-                            </div>
+                      <CardContent className="space-y-4 text-center">
+                        <div className="flex items-center justify-center gap-4">
+                            <Clock className="size-8 text-primary" />
+                            <p className="text-4xl font-bold font-mono tracking-wider">{formatTime(elapsedTime)}</p>
                         </div>
-                        <Button onClick={handleManualAdd} className="w-full mt-4"><PlusCircle /> Add Session</Button>
+                        <div className="flex items-center justify-center gap-4">
+                          <DollarSign className="size-8 text-primary" />
+                          <p className="text-4xl font-bold font-mono tracking-wider">{formatCurrency((elapsedTime / 3600) * parseFloat(hourlyWage))}</p>
+                        </div>
                       </CardContent>
                     </Card>
-                    <Card>
-                      <CardHeader>
-                        <CardTitle>Notes</CardTitle>
+                  )}
+                   <Card>
+                    <CardHeader>
+                      <CardTitle>Add a Session Manually</CardTitle>
+                      <CardDescription>Forgot to clock in? Add your session here.</CardDescription>
+                    </CardHeader>
+                    <CardContent className="space-y-4">
+                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                          <div>
+                              <label className="text-sm font-medium">Date</label>
+                              <Input type="date" value={manualEntry.date} onChange={e => setManualEntry(m => ({...m, date: e.target.value}))} />
+                          </div>
+                          <div className="grid grid-cols-2 gap-2">
+                              <div>
+                                  <label className="text-sm font-medium">Start</label>
+                                  <Input type="time" value={manualEntry.start} onChange={e => setManualEntry(m => ({...m, start: e.target.value}))} />
+                              </div>
+                              <div>
+                                  <label className="text-sm font-medium">End</label>
+                                  <Input type="time" value={manualEntry.end} onChange={e => setManualEntry(m => ({...m, end: e.target.value}))} />
+                              </div>
+                          </div>
+                      </div>
+                      <Button onClick={handleManualAdd} className="w-full mt-4"><PlusCircle /> Add Session</Button>
+                    </CardContent>
+                  </Card>
+                  <Card>
+                    <CardHeader>
+                      <CardTitle>Notes</CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                       <Textarea
+                          placeholder="Write your employment notes here..."
+                          className="ruled-paper h-40 text-lg p-4 pt-2"
+                        />
+                    </CardContent>
+                  </Card>
+                </div>
+
+                <div className="space-y-6">
+                  <Card>
+                      <CardHeader className="flex flex-row items-center justify-between">
+                        <div>
+                          <CardTitle>Work History</CardTitle>
+                          <CardDescription>A log of your work sessions for the week.</CardDescription>
+                        </div>
+                         <AlertDialog>
+                            <AlertDialogTrigger asChild>
+                               <Button variant="outline" size="sm" disabled={workHistory.length === 0}><Trash2 className="mr-2 h-4 w-4" /> Clear History</Button>
+                            </AlertDialogTrigger>
+                            <AlertDialogContent>
+                              <AlertDialogHeader>
+                                <AlertDialogTitle><AlertTriangle className="inline-block mr-2 text-destructive" />Are you absolutely sure?</AlertDialogTitle>
+                                <AlertDialogDescription>
+                                  This action cannot be undone. This will permanently delete your work history for the week.
+                                </AlertDialogDescription>
+                              </AlertDialogHeader>
+                              <AlertDialogFooter>
+                                <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                <AlertDialogAction onClick={handleClearHistory}>Yes, delete it</AlertDialogAction>
+                              </AlertDialogFooter>
+                            </AlertDialogContent>
+                          </AlertDialog>
                       </CardHeader>
                       <CardContent>
-                         <Textarea
-                            placeholder="Write your employment notes here..."
-                            className="ruled-paper h-40 text-lg p-4 pt-2"
-                          />
-                      </CardContent>
-                    </Card>
-                  </div>
-
-                  <div className="space-y-6">
-                    <Card>
-                        <CardHeader className="flex flex-row items-center justify-between">
-                          <div>
-                            <CardTitle>Work History</CardTitle>
-                            <CardDescription>A log of your work sessions for the week.</CardDescription>
-                          </div>
-                           <AlertDialog>
-                              <AlertDialogTrigger asChild>
-                                 <Button variant="outline" size="sm" disabled={workHistory.length === 0}><Trash2 className="mr-2 h-4 w-4" /> Clear History</Button>
-                              </AlertDialogTrigger>
-                              <AlertDialogContent>
-                                <AlertDialogHeader>
-                                  <AlertDialogTitle><AlertTriangle className="inline-block mr-2 text-destructive" />Are you absolutely sure?</AlertDialogTitle>
-                                  <AlertDialogDescription>
-                                    This action cannot be undone. This will permanently delete your work history for the week.
-                                  </AlertDialogDescription>
-                                </AlertDialogHeader>
-                                <AlertDialogFooter>
-                                  <AlertDialogCancel>Cancel</AlertDialogCancel>
-                                  <AlertDialogAction onClick={handleClearHistory}>Yes, delete it</AlertDialogAction>
-                                </AlertDialogFooter>
-                              </AlertDialogContent>
-                            </AlertDialog>
-                        </CardHeader>
-                        <CardContent>
-                          <div className="max-h-80 overflow-y-auto">
-                            <Table>
-                              <TableHeader>
-                                <TableRow>
-                                  <TableHead>Date</TableHead>
-                                  <TableHead>Time</TableHead>
-                                  <TableHead>Duration</TableHead>
-                                  <TableHead>Earned</TableHead>
-                                  <TableHead className="text-right">Actions</TableHead>
-                                </TableRow>
-                              </TableHeader>
-                              <TableBody>
-                                {workHistory.length === 0 && (
-                                    <TableRow>
-                                        <TableCell colSpan={5} className="text-center text-muted-foreground py-8">No sessions yet.</TableCell>
-                                    </TableRow>
-                                )}
-                                {workHistory.map(session => (
-                                  <TableRow key={session.id}>
-                                    {editingSessionId === session.id ? (
-                                        <>
-                                            <TableCell colSpan={2}>
-                                                <div className="flex items-center gap-1">
-                                                <Input type="time" value={manualTime.start} onChange={(e) => setManualTime(t => ({...t, start: e.target.value}))} className="h-8 w-24"/>
-                                                <span>-</span>
-                                                <Input type="time" value={manualTime.end} onChange={(e) => setManualTime(t => ({...t, end: e.target.value}))} className="h-8 w-24"/>
-                                                </div>
-                                            </TableCell>
-                                            <TableCell>{formatTime(session.duration)}</TableCell>
-                                            <TableCell>{formatCurrency(session.earnings)}</TableCell>
-                                            <TableCell className="text-right">
-                                                <Button variant="ghost" size="icon" onClick={() => handleSaveEdit(session.id)}><Save className="size-4"/></Button>
-                                                <Button variant="ghost" size="icon" onClick={() => setEditingSessionId(null)}><X className="size-4"/></Button>
-                                            </TableCell>
-                                        </>
-                                    ) : (
-                                        <>
-                                            <TableCell>{session.startTime.toLocaleDateString([], { month: '2-digit', day: '2-digit' })}</TableCell>
-                                            <TableCell>{session.startTime.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})} - {session.endTime?.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}</TableCell>
-                                            <TableCell>{formatTime(session.duration)}</TableCell>
-                                            <TableCell>{formatCurrency(session.earnings)}</TableCell>
-                                            <TableCell className="text-right">
-                                              <Button variant="ghost" size="icon" onClick={() => handleEditSession(session)}><Edit className="size-4"/></Button>
-                                              <Button variant="ghost" size="icon" onClick={() => handleDeleteSession(session.id)}><Trash2 className="size-4"/></Button>
-                                            </TableCell>
-                                        </>
-                                    )}
+                        <div className="max-h-80 overflow-y-auto">
+                          <Table>
+                            <TableHeader>
+                              <TableRow>
+                                <TableHead>Date</TableHead>
+                                <TableHead>Time</TableHead>
+                                <TableHead>Duration</TableHead>
+                                <TableHead>Earned</TableHead>
+                                <TableHead className="text-right">Actions</TableHead>
+                              </TableRow>
+                            </TableHeader>
+                            <TableBody>
+                              {workHistory.length === 0 && (
+                                  <TableRow>
+                                      <TableCell colSpan={5} className="text-center text-muted-foreground py-8">No sessions yet.</TableCell>
                                   </TableRow>
-                                ))}
-                              </TableBody>
-                            </Table>
-                          </div>
-                        </CardContent>
-                        <CardFooter className="justify-end font-bold text-lg">
-                            Total Weekly Earnings: {formatCurrency(totalWeeklyEarnings)}
-                        </CardFooter>
-                    </Card>
-                  </div>
+                              )}
+                              {workHistory.map(session => (
+                                <TableRow key={session.id}>
+                                  {editingSessionId === session.id ? (
+                                      <>
+                                          <TableCell colSpan={2}>
+                                              <div className="flex items-center gap-1">
+                                              <Input type="time" value={manualTime.start} onChange={(e) => setManualTime(t => ({...t, start: e.target.value}))} className="h-8 w-24"/>
+                                              <span>-</span>
+                                              <Input type="time" value={manualTime.end} onChange={(e) => setManualTime(t => ({...t, end: e.target.value}))} className="h-8 w-24"/>
+                                              </div>
+                                          </TableCell>
+                                          <TableCell>{formatTime(session.duration)}</TableCell>
+                                          <TableCell>{formatCurrency(session.earnings)}</TableCell>
+                                          <TableCell className="text-right">
+                                              <Button variant="ghost" size="icon" onClick={() => handleSaveEdit(session.id)}><Save className="size-4"/></Button>
+                                              <Button variant="ghost" size="icon" onClick={() => setEditingSessionId(null)}><X className="size-4"/></Button>
+                                          </TableCell>
+                                      </>
+                                  ) : (
+                                      <>
+                                          <TableCell>{session.startTime.toLocaleDateString([], { month: '2-digit', day: '2-digit' })}</TableCell>
+                                          <TableCell>{session.startTime.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})} - {session.endTime?.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}</TableCell>
+                                          <TableCell>{formatTime(session.duration)}</TableCell>
+                                          <TableCell>{formatCurrency(session.earnings)}</TableCell>
+                                          <TableCell className="text-right">
+                                            <Button variant="ghost" size="icon" onClick={() => handleEditSession(session)}><Edit className="size-4"/></Button>
+                                            <Button variant="ghost" size="icon" onClick={() => handleDeleteSession(session.id)}><Trash2 className="size-4"/></Button>
+                                          </TableCell>
+                                      </>
+                                  )}
+                                </TableRow>
+                              ))}
+                            </TableBody>
+                          </Table>
+                        </div>
+                      </CardContent>
+                      <CardFooter className="justify-end font-bold text-lg">
+                          Total Weekly Earnings: {formatCurrency(totalWeeklyEarnings)}
+                      </CardFooter>
+                  </Card>
                 </div>
-              </TabsContent>
-            </div>
-          </Tabs>
+              </div>
+            )}
+          </div>
         </CardContent>
       </Card>
     </main>
