@@ -11,7 +11,7 @@ const SplashScreen: React.FC = () => {
       className={cn(
         'fixed inset-0 z-50 flex flex-col items-center justify-center bg-card animate-out fade-out duration-500',
       )}
-      style={{ animationDelay: '4.5s', animationFillMode: 'forwards' }}
+      style={{ animationDelay: '7.5s', animationFillMode: 'forwards' }}
     >
       <svg
         viewBox="0 0 800 100"
