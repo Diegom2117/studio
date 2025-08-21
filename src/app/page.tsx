@@ -227,13 +227,14 @@ export default function Home() {
 
   const totalWeeklyEarnings = workHistory.reduce((acc, session) => acc + session.earnings, 0);
 
-  const NavButton = ({ tab, children }: { tab: ActiveTab; children: React.ReactNode }) => (
-    <Button 
-      variant={activeTab === tab ? 'default' : 'ghost'} 
+  const NavButton = ({ tab, children, label }: { tab: ActiveTab; children: React.ReactNode, label: string }) => (
+    <Button
+      variant={activeTab === tab ? 'default' : 'ghost'}
       onClick={() => setActiveTab(tab)}
       className="text-xs sm:text-sm py-2.5 flex items-center gap-2 data-[state=active]:shadow-inner data-[state=active]:bg-primary/20 data-[state=active]:text-primary-foreground"
     >
       {children}
+      <span className="hidden sm:inline">{label}</span>
     </Button>
   );
 
@@ -252,15 +253,15 @@ export default function Home() {
         <p>Version: {appVersion}</p>
       </div>
       <Card className="w-full max-w-5xl shadow-2xl rounded-lg border-2 border-black/5 bg-card">
-        <CardHeader className="pb-2 flex-row items-center justify-between">
+        <CardHeader className="pb-2 flex flex-col sm:flex-row items-center justify-between gap-4">
             <CardTitle className="text-5xl font-headline font-bold text-foreground/80" style={{ fontFamily: "'Dancing Script', cursive" }}>
                 BLISS
             </CardTitle>
-            <div className="flex gap-2">
-                <NavButton tab="calendar"><CalendarIcon className="size-4" /> Calendar</NavButton>
-                <NavButton tab="goals"><Target className="size-4" /> Goals</NavButton>
-                <NavButton tab="wellness"><ListChecks className="size-4" /> Wellness</NavButton>
-                <NavButton tab="employment"><Briefcase className="size-4" /> Employment</NavButton>
+            <div className="flex gap-1 sm:gap-2">
+                <NavButton tab="calendar" label="Calendar"><CalendarIcon className="size-4" /></NavButton>
+                <NavButton tab="goals" label="Goals"><Target className="size-4" /></NavButton>
+                <NavButton tab="wellness" label="Wellness"><ListChecks className="size-4" /></NavButton>
+                <NavButton tab="employment" label="Employment"><Briefcase className="size-4" /></NavButton>
             </div>
         </CardHeader>
         <CardContent>
@@ -504,3 +505,5 @@ export default function Home() {
     </main>
   );
 }
+
+    
