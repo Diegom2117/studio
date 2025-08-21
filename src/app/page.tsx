@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect, useCallback } from 'react';
-import { Briefcase, CalendarIcon, ListChecks, Target, Clock, DollarSign, Trash2, Edit, Save, X } from 'lucide-react';
+import { Briefcase, CalendarIcon, ListChecks, Target, Clock, DollarSign, Trash2, Edit, Save, X, PlusCircle, AlertTriangle } from 'lucide-react';
 import { Calendar } from '@/components/ui/calendar';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -11,6 +11,17 @@ import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { useToast } from '@/hooks/use-toast';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog"
 
 // In a real app, you would fetch this from your package.json
 const appVersion = "0.01";
@@ -34,6 +45,7 @@ export default function Home() {
   const [workHistory, setWorkHistory] = useState<WorkSession[]>([]);
   const [editingSessionId, setEditingSessionId] = useState<number | null>(null);
   const [manualTime, setManualTime] = useState({ start: '', end: '' });
+  const [manualEntry, setManualEntry] = useState({ date: new Date().toISOString().split('T')[0], start: '', end: '' });
 
   const { toast } = useToast();
 
@@ -41,7 +53,7 @@ export default function Home() {
     setMounted(true);
     const timer = setTimeout(() => {
       setShowSplash(false);
-    }, 6000); // Should match the animation duration in splash-screen.tsx
+    }, 5000); // Should match the animation duration in splash-screen.tsx
     return () => clearTimeout(timer);
   }, []);
 
@@ -83,7 +95,7 @@ export default function Home() {
       earnings,
     };
 
-    setWorkHistory(prev => [newSession, ...prev]);
+    setWorkHistory(prev => [newSession, ...prev].sort((a, b) => b.startTime.getTime() - a.startTime.getTime()));
     setIsClockedIn(false);
     setStartTime(null);
     setElapsedTime(0);
@@ -140,8 +152,60 @@ export default function Home() {
     
     setWorkHistory(prev => prev.map(s => 
         s.id === id ? { ...s, startTime: newStartTime, endTime: newEndTime, duration, earnings } : s
-    ));
+    ).sort((a, b) => b.startTime.getTime() - a.startTime.getTime()));
     setEditingSessionId(null);
+  };
+
+  const handleManualAdd = () => {
+    if (!manualEntry.date || !manualEntry.start || !manualEntry.end) {
+        toast({ title: 'Missing Information', description: 'Please fill out all fields to add a session.', variant: 'destructive' });
+        return;
+    }
+     if (parseFloat(hourlyWage) <= 0) {
+        toast({ title: 'Invalid Wage', description: 'Please set a valid hourly wage first.', variant: 'destructive' });
+        return;
+    }
+
+    const [startHour, startMinute] = manualEntry.start.split(':').map(Number);
+    const [endHour, endMinute] = manualEntry.end.split(':').map(Number);
+
+    if (isNaN(startHour) || isNaN(startMinute) || isNaN(endHour) || isNaN(endMinute)) {
+        toast({ title: 'Invalid Time Format', description: 'Please use HH:MM format for time.', variant: 'destructive' });
+        return;
+    }
+
+    const startTime = new Date(manualEntry.date);
+    startTime.setHours(startHour, startMinute, 0, 0);
+
+    const endTime = new Date(manualEntry.date);
+    endTime.setHours(endHour, endMinute, 0, 0);
+
+    if (endTime <= startTime) {
+        toast({ title: 'Invalid Time Entry', description: 'End time must be after start time.', variant: 'destructive' });
+        return;
+    }
+
+    const duration = (endTime.getTime() - startTime.getTime()) / 1000;
+    const earnings = (duration / 3600) * parseFloat(hourlyWage);
+
+    const newSession: WorkSession = {
+        id: Date.now(),
+        startTime,
+        endTime,
+        duration,
+        earnings
+    };
+
+    setWorkHistory(prev => [newSession, ...prev].sort((a, b) => b.startTime.getTime() - a.startTime.getTime()));
+    setManualEntry({ date: new Date().toISOString().split('T')[0], start: '', end: '' }); // Reset form
+  };
+  
+  const handleClearHistory = () => {
+    setWorkHistory([]);
+    toast({
+        title: 'History Cleared',
+        description: 'Your work history has been deleted.',
+    });
   };
 
   const totalWeeklyEarnings = workHistory.reduce((acc, session) => acc + session.earnings, 0);
@@ -160,7 +224,7 @@ export default function Home() {
         <p>Developed by diego</p>
         <p>Version: {appVersion}</p>
       </div>
-      <Card className="w-full max-w-4xl shadow-2xl rounded-lg border-2 border-black/5 bg-card">
+      <Card className="w-full max-w-5xl shadow-2xl rounded-lg border-2 border-black/5 bg-card">
         <CardHeader className="pb-2">
           <CardTitle className="text-center text-5xl font-headline font-bold text-foreground/80" style={{ fontFamily: "'Dancing Script', cursive" }}>
             BLISS
@@ -282,13 +346,68 @@ export default function Home() {
                         </CardContent>
                       </Card>
                     )}
+                     <Card>
+                      <CardHeader>
+                        <CardTitle>Add a Session Manually</CardTitle>
+                        <CardDescription>Forgot to clock in? Add your session here.</CardDescription>
+                      </CardHeader>
+                      <CardContent className="space-y-4">
+                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label className="text-sm font-medium">Date</label>
+                                <Input type="date" value={manualEntry.date} onChange={e => setManualEntry(m => ({...m, date: e.target.value}))} />
+                            </div>
+                            <div className="grid grid-cols-2 gap-2">
+                                <div>
+                                    <label className="text-sm font-medium">Start</label>
+                                    <Input type="time" value={manualEntry.start} onChange={e => setManualEntry(m => ({...m, start: e.target.value}))} />
+                                </div>
+                                <div>
+                                    <label className="text-sm font-medium">End</label>
+                                    <Input type="time" value={manualEntry.end} onChange={e => setManualEntry(m => ({...m, end: e.target.value}))} />
+                                </div>
+                            </div>
+                        </div>
+                        <Button onClick={handleManualAdd} className="w-full mt-4"><PlusCircle /> Add Session</Button>
+                      </CardContent>
+                    </Card>
+                    <Card>
+                      <CardHeader>
+                        <CardTitle>Notes</CardTitle>
+                      </CardHeader>
+                      <CardContent>
+                         <Textarea
+                            placeholder="Write your employment notes here..."
+                            className="ruled-paper h-40 text-lg"
+                          />
+                      </CardContent>
+                    </Card>
                   </div>
 
                   <div className="space-y-6">
                     <Card>
-                        <CardHeader>
-                          <CardTitle>Work History</CardTitle>
-                          <CardDescription>A log of your work sessions for the week.</CardDescription>
+                        <CardHeader className="flex flex-row items-center justify-between">
+                          <div>
+                            <CardTitle>Work History</CardTitle>
+                            <CardDescription>A log of your work sessions for the week.</CardDescription>
+                          </div>
+                           <AlertDialog>
+                              <AlertDialogTrigger asChild>
+                                 <Button variant="outline" size="sm" disabled={workHistory.length === 0}><Trash2 className="mr-2 h-4 w-4" /> Clear History</Button>
+                              </AlertDialogTrigger>
+                              <AlertDialogContent>
+                                <AlertDialogHeader>
+                                  <AlertDialogTitle><AlertTriangle className="inline-block mr-2 text-destructive" />Are you absolutely sure?</AlertDialogTitle>
+                                  <AlertDialogDescription>
+                                    This action cannot be undone. This will permanently delete your work history for the week.
+                                  </AlertDialogDescription>
+                                </AlertDialogHeader>
+                                <AlertDialogFooter>
+                                  <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                  <AlertDialogAction onClick={handleClearHistory}>Yes, delete it</AlertDialogAction>
+                                </AlertDialogFooter>
+                              </AlertDialogContent>
+                            </AlertDialog>
                         </CardHeader>
                         <CardContent>
                           <div className="max-h-80 overflow-y-auto">
@@ -305,7 +424,7 @@ export default function Home() {
                               <TableBody>
                                 {workHistory.length === 0 && (
                                     <TableRow>
-                                        <TableCell colSpan={5} className="text-center text-muted-foreground">No sessions yet.</TableCell>
+                                        <TableCell colSpan={5} className="text-center text-muted-foreground py-8">No sessions yet.</TableCell>
                                     </TableRow>
                                 )}
                                 {workHistory.map(session => (
@@ -328,7 +447,7 @@ export default function Home() {
                                         </>
                                     ) : (
                                         <>
-                                            <TableCell>{session.startTime.toLocaleDateString()}</TableCell>
+                                            <TableCell>{session.startTime.toLocaleDateString([], { month: '2-digit', day: '2-digit' })}</TableCell>
                                             <TableCell>{session.startTime.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})} - {session.endTime?.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}</TableCell>
                                             <TableCell>{formatTime(session.duration)}</TableCell>
                                             <TableCell>{formatCurrency(session.earnings)}</TableCell>
@@ -347,17 +466,6 @@ export default function Home() {
                         <CardFooter className="justify-end font-bold text-lg">
                             Total Weekly Earnings: {formatCurrency(totalWeeklyEarnings)}
                         </CardFooter>
-                    </Card>
-                    <Card>
-                      <CardHeader>
-                        <CardTitle>Notes</CardTitle>
-                      </CardHeader>
-                      <CardContent>
-                         <Textarea
-                            placeholder="Write your employment notes here..."
-                            className="ruled-paper h-40 text-lg"
-                          />
-                      </CardContent>
                     </Card>
                   </div>
                 </div>
