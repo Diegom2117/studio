@@ -247,7 +247,7 @@ export default function Home() {
   }
 
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center p-4 md:p-8 font-body">
+    <main className="flex min-h-screen flex-col items-center justify-center p-2 sm:p-4 md:p-8 font-body bg-background">
       <div className="absolute top-4 text-center text-xs text-muted-foreground">
         <p>Developed by diego</p>
         <p>Version: {appVersion}</p>
@@ -293,7 +293,7 @@ export default function Home() {
                         <CardContent className="p-0 mt-4">
                           <Textarea
                             placeholder="Write your notes for the month here..."
-                            className="ruled-paper h-80 text-lg p-4 pt-2"
+                            className="ruled-paper h-80 p-4 pt-2 text-lg leading-[1.75rem]"
                             value={monthlyNotes[currentMonthKey] || ''}
                             onChange={handleMonthlyNotesChange}
                             disabled={!date}
@@ -312,7 +312,7 @@ export default function Home() {
                 <CardContent className="p-0 mt-4">
                   <Textarea
                     placeholder=""
-                    className="ruled-paper h-80 text-lg p-4 pt-2"
+                    className="ruled-paper h-80 p-4 pt-2 text-lg leading-[1.75rem]"
                   />
                 </CardContent>
               </Card>
@@ -326,7 +326,7 @@ export default function Home() {
                 <CardContent className="p-0 mt-4">
                   <Textarea
                     placeholder=""
-                    className="ruled-paper h-80 text-lg p-4 pt-2"
+                    className="ruled-paper h-80 p-4 pt-2 text-lg leading-[1.75rem]"
                   />
                 </CardContent>
               </Card>
@@ -407,7 +407,7 @@ export default function Home() {
                     <CardContent>
                        <Textarea
                           placeholder="Write your employment notes here..."
-                          className="ruled-paper h-40 text-lg p-4 pt-2"
+                          className="ruled-paper h-40 p-4 pt-2 text-lg leading-[1.75rem]"
                         />
                     </CardContent>
                   </Card>
@@ -505,5 +505,3 @@ export default function Home() {
     </main>
   );
 }
-
-    
