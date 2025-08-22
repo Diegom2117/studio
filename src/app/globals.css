@@ -75,6 +75,7 @@
     background-size: 100% 1.75rem;
     border: none;
     resize: none;
+    padding: 0;
   }
   
   .ruled-paper:focus-visible {

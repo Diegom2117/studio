@@ -81,7 +81,7 @@ export default function Home() {
     setMounted(true);
     const timer = setTimeout(() => {
       setShowSplash(false);
-    }, 5000); // Should match the animation duration in splash-screen.tsx
+    }, 4000); // Should match the animation duration in splash-screen.tsx
     return () => clearTimeout(timer);
   }, []);
 
@@ -267,10 +267,6 @@ export default function Home() {
 
   return (
     <main className="flex min-h-screen flex-col items-center justify-center p-2 sm:p-4 md:p-8 font-body bg-background">
-      <div className="absolute top-4 text-center text-xs text-muted-foreground">
-        <p>Developed by diego</p>
-        <p>Version: {appVersion}</p>
-      </div>
       <Card className="w-full max-w-5xl shadow-2xl rounded-lg border-2 border-black/5 bg-card">
         <CardHeader className="pb-2 flex flex-col sm:flex-row items-center justify-between gap-4">
             <div className="flex items-center gap-4">
@@ -318,7 +314,7 @@ export default function Home() {
                         <CardContent className="p-0 mt-4">
                           <Textarea
                             placeholder="Write your notes for the month here..."
-                            className="ruled-paper h-80 p-4 pt-2 text-lg leading-[1.75rem]"
+                            className="ruled-paper h-80 pt-2 text-lg leading-[1.75rem]"
                             value={monthlyNotes[currentMonthKey] || ''}
                             onChange={handleMonthlyNotesChange}
                             disabled={!date}
@@ -337,7 +333,7 @@ export default function Home() {
                 <CardContent className="p-0 mt-4">
                   <Textarea
                     placeholder=""
-                    className="ruled-paper h-80 p-4 pt-2 text-lg leading-[1.75rem]"
+                    className="ruled-paper h-80 pt-2 text-lg leading-[1.75rem]"
                   />
                 </CardContent>
               </Card>
@@ -351,7 +347,7 @@ export default function Home() {
                 <CardContent className="p-0 mt-4">
                   <Textarea
                     placeholder=""
-                    className="ruled-paper h-80 p-4 pt-2 text-lg leading-[1.75rem]"
+                    className="ruled-paper h-80 pt-2 text-lg leading-[1.75rem]"
                   />
                 </CardContent>
               </Card>
@@ -432,7 +428,7 @@ export default function Home() {
                     <CardContent>
                        <Textarea
                           placeholder="Write your employment notes here..."
-                          className="ruled-paper h-40 p-4 pt-2 text-lg leading-[1.75rem]"
+                          className="ruled-paper h-40 pt-2 text-lg leading-[1.75rem]"
                         />
                     </CardContent>
                   </Card>
@@ -526,6 +522,9 @@ export default function Home() {
             )}
           </div>
         </CardContent>
+         <CardFooter className="text-center text-xs text-muted-foreground justify-center">
+            <p>Developed by diego - Version: {appVersion}</p>
+        </CardFooter>
       </Card>
     </main>
   );
