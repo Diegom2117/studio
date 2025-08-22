@@ -81,7 +81,7 @@ export default function Home() {
     setMounted(true);
     const timer = setTimeout(() => {
       setShowSplash(false);
-    }, 4000); // Should match the animation duration in splash-screen.tsx
+    }, 3000); // Should match the animation duration in splash-screen.tsx
     return () => clearTimeout(timer);
   }, []);
 
@@ -250,7 +250,7 @@ export default function Home() {
     <Button
       variant={activeTab === tab ? 'default' : 'ghost'}
       onClick={() => setActiveTab(tab)}
-      className="text-xs sm:text-sm py-2.5 flex items-center gap-2 data-[state=active]:shadow-inner data-[state=active]:bg-primary/20 data-[state=active]:text-primary-foreground"
+      className="text-xs sm:text-sm p-2 sm:py-2.5 flex items-center gap-2 data-[state=active]:shadow-inner data-[state=active]:bg-primary/20 data-[state=active]:text-primary-foreground"
     >
       {children}
       <span className="hidden sm:inline">{label}</span>
@@ -267,7 +267,7 @@ export default function Home() {
 
   return (
     <main className="flex min-h-screen flex-col items-center justify-center p-2 sm:p-4 md:p-8 font-body bg-background">
-      <Card className="w-full max-w-5xl shadow-2xl rounded-lg border-2 border-black/5 bg-card">
+      <Card className="w-full max-w-5xl shadow-2xl rounded-lg border-2 border-black/5 bg-card relative">
         <CardHeader className="pb-2 flex flex-col sm:flex-row items-center justify-between gap-4">
             <div className="flex items-center gap-4">
               <CardTitle className="text-5xl font-headline font-bold text-foreground/80" style={{ fontFamily: "'Dancing Script', cursive" }}>
@@ -278,7 +278,7 @@ export default function Home() {
                   <Moon className="absolute h-6 w-6 rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100" />
               </Button>
             </div>
-            <div className="flex gap-1 sm:gap-2">
+            <div className="flex flex-wrap justify-center gap-1 sm:gap-2">
                 <NavButton tab="calendar" label="Calendar"><CalendarIcon className="size-4" /></NavButton>
                 <NavButton tab="goals" label="Goals"><Target className="size-4" /></NavButton>
                 <NavButton tab="wellness" label="Wellness"><ListChecks className="size-4" /></NavButton>
@@ -522,10 +522,10 @@ export default function Home() {
             )}
           </div>
         </CardContent>
-         <CardFooter className="text-center text-xs text-muted-foreground justify-center">
-            <p>Developed by diego - Version: {appVersion}</p>
-        </CardFooter>
       </Card>
+      <div className="w-full text-center text-xs text-muted-foreground mt-4">
+        <p>Developed by diego - Version: {appVersion}</p>
+      </div>
     </main>
   );
 }
