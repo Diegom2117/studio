@@ -72,7 +72,8 @@
   .ruled-paper {
     @apply bg-card rounded-md;
     background-image: linear-gradient(to bottom, hsl(var(--border)) 1px, transparent 1px);
-    background-size: 100% 1.75rem;
+    background-size: 100% 1.75rem; /* Matches line-height of text */
+    line-height: 1.75rem; /* Matches background-size */
     border: none;
     resize: none;
     padding: 0;

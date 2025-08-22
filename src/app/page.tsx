@@ -81,7 +81,7 @@ export default function Home() {
     setMounted(true);
     const timer = setTimeout(() => {
       setShowSplash(false);
-    }, 3000); // Should match the animation duration in splash-screen.tsx
+    }, 2000); // Should match the animation duration in splash-screen.tsx
     return () => clearTimeout(timer);
   }, []);
 
@@ -250,7 +250,7 @@ export default function Home() {
     <Button
       variant={activeTab === tab ? 'default' : 'ghost'}
       onClick={() => setActiveTab(tab)}
-      className="text-xs sm:text-sm p-2 sm:py-2.5 flex items-center gap-2 data-[state=active]:shadow-inner data-[state=active]:bg-primary/20 data-[state=active]:text-primary-foreground"
+      className="text-xs sm:text-sm p-2 sm:p-2 flex items-center gap-2 data-[state=active]:shadow-inner data-[state=active]:bg-primary/20 data-[state=active]:text-primary-foreground"
     >
       {children}
       <span className="hidden sm:inline">{label}</span>
@@ -266,10 +266,10 @@ export default function Home() {
   }
 
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center p-2 sm:p-4 md:p-8 font-body bg-background">
-      <Card className="w-full max-w-5xl shadow-2xl rounded-lg border-2 border-black/5 bg-card relative">
-        <CardHeader className="pb-2 flex flex-col sm:flex-row items-center justify-between gap-4">
-            <div className="flex items-center gap-4">
+    <main className="flex min-h-screen flex-col items-center justify-start p-2 sm:p-4 md:p-8 font-body bg-background">
+      <Card className="w-full max-w-5xl shadow-2xl rounded-lg border-2 border-black/5 bg-card">
+        <CardHeader className="pb-2 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+            <div className="flex items-center gap-2">
               <CardTitle className="text-5xl font-headline font-bold text-foreground/80" style={{ fontFamily: "'Dancing Script', cursive" }}>
                   BLISS
               </CardTitle>
@@ -314,7 +314,7 @@ export default function Home() {
                         <CardContent className="p-0 mt-4">
                           <Textarea
                             placeholder="Write your notes for the month here..."
-                            className="ruled-paper h-80 pt-2 text-lg leading-[1.75rem]"
+                            className="ruled-paper h-80 pt-2 text-lg"
                             value={monthlyNotes[currentMonthKey] || ''}
                             onChange={handleMonthlyNotesChange}
                             disabled={!date}
@@ -333,7 +333,7 @@ export default function Home() {
                 <CardContent className="p-0 mt-4">
                   <Textarea
                     placeholder=""
-                    className="ruled-paper h-80 pt-2 text-lg leading-[1.75rem]"
+                    className="ruled-paper h-80 pt-2 text-lg"
                   />
                 </CardContent>
               </Card>
@@ -347,14 +347,14 @@ export default function Home() {
                 <CardContent className="p-0 mt-4">
                   <Textarea
                     placeholder=""
-                    className="ruled-paper h-80 pt-2 text-lg leading-[1.75rem]"
+                    className="ruled-paper h-80 pt-2 text-lg"
                   />
                 </CardContent>
               </Card>
             )}
 
             {activeTab === 'employment' && (
-              <div className="grid md:grid-cols-2 gap-8 items-start">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-start">
                 <div className="space-y-6">
                   <Card>
                     <CardHeader>
@@ -428,7 +428,7 @@ export default function Home() {
                     <CardContent>
                        <Textarea
                           placeholder="Write your employment notes here..."
-                          className="ruled-paper h-40 pt-2 text-lg leading-[1.75rem]"
+                          className="ruled-paper h-40 pt-2 text-lg"
                         />
                     </CardContent>
                   </Card>
