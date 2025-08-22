@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect, useCallback } from 'react';
-import { Briefcase, CalendarIcon, ListChecks, Target, Clock, DollarSign, Trash2, Edit, Save, X, PlusCircle, AlertTriangle } from 'lucide-react';
+import { Briefcase, CalendarIcon, ListChecks, Target, Clock, DollarSign, Trash2, Edit, Save, X, PlusCircle, AlertTriangle, Moon, Sun } from 'lucide-react';
 import { Calendar } from '@/components/ui/calendar';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card';
 import { Textarea } from '@/components/ui/textarea';
@@ -38,6 +38,8 @@ interface MonthlyNotes {
 }
 
 type ActiveTab = 'calendar' | 'goals' | 'wellness' | 'employment';
+type Theme = 'light' | 'dark';
+
 
 export default function Home() {
   const [showSplash, setShowSplash] = useState(true);
@@ -53,10 +55,27 @@ export default function Home() {
   const [manualTime, setManualTime] = useState({ start: '', end: '' });
   const [manualEntry, setManualEntry] = useState({ date: new Date().toISOString().split('T')[0], start: '', end: '' });
   const [monthlyNotes, setMonthlyNotes] = useState<MonthlyNotes>({});
+  const [theme, setTheme] = useState<Theme>('light');
+
   
   const currentMonthKey = date ? `${date.getFullYear()}-${date.getMonth()}` : '';
 
   const { toast } = useToast();
+
+  useEffect(() => {
+    const savedTheme = localStorage.getItem('theme') as Theme | null;
+    if (savedTheme) {
+      setTheme(savedTheme);
+      document.documentElement.classList.toggle('dark', savedTheme === 'dark');
+    }
+  }, []);
+
+  const toggleTheme = () => {
+    const newTheme = theme === 'light' ? 'dark' : 'light';
+    setTheme(newTheme);
+    localStorage.setItem('theme', newTheme);
+    document.documentElement.classList.toggle('dark', newTheme === 'dark');
+  };
 
   useEffect(() => {
     setMounted(true);
@@ -254,9 +273,15 @@ export default function Home() {
       </div>
       <Card className="w-full max-w-5xl shadow-2xl rounded-lg border-2 border-black/5 bg-card">
         <CardHeader className="pb-2 flex flex-col sm:flex-row items-center justify-between gap-4">
-            <CardTitle className="text-5xl font-headline font-bold text-foreground/80" style={{ fontFamily: "'Dancing Script', cursive" }}>
-                BLISS
-            </CardTitle>
+            <div className="flex items-center gap-4">
+              <CardTitle className="text-5xl font-headline font-bold text-foreground/80" style={{ fontFamily: "'Dancing Script', cursive" }}>
+                  BLISS
+              </CardTitle>
+               <Button variant="ghost" size="icon" onClick={toggleTheme} aria-label="Toggle theme">
+                  <Sun className="h-6 w-6 rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0" />
+                  <Moon className="absolute h-6 w-6 rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100" />
+              </Button>
+            </div>
             <div className="flex gap-1 sm:gap-2">
                 <NavButton tab="calendar" label="Calendar"><CalendarIcon className="size-4" /></NavButton>
                 <NavButton tab="goals" label="Goals"><Target className="size-4" /></NavButton>
