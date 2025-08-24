@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect, useCallback } from 'react';
-import { Briefcase, CalendarIcon, ListChecks, Target, Clock, DollarSign, Trash2, Edit, Save, X, PlusCircle, AlertTriangle, Moon, Sun } from 'lucide-react';
+import { Briefcase, CalendarIcon, ListChecks, Target, Clock, DollarSign, Trash2, Edit, Save, X, PlusCircle, AlertTriangle, Moon, Sun, User } from 'lucide-react';
 import { Calendar } from '@/components/ui/calendar';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card';
 import { Textarea } from '@/components/ui/textarea';
@@ -42,10 +42,49 @@ interface MonthlyNotes {
 type ActiveTab = 'calendar' | 'goals' | 'wellness' | 'employment';
 type Theme = 'light' | 'dark';
 
+function WelcomeScreen({ onSignup }: { onSignup: (username: string) => void }) {
+  const [usernameInput, setUsernameInput] = useState('');
 
-export default function Home() {
-  const [showSplash, setShowSplash] = useState(true);
-  const [mounted, setMounted] = useState(false);
+  const handleSignup = () => {
+    if (usernameInput.trim()) {
+      onSignup(usernameInput.trim());
+    }
+  };
+
+  return (
+    <main className="flex min-h-screen flex-col items-center justify-center p-4 bg-background">
+      <Card className="w-full max-w-md shadow-2xl rounded-lg border-2 border-black/5">
+        <CardHeader>
+          <CardTitle className="text-5xl font-headline font-bold text-center text-foreground/80" style={{ fontFamily: "'Dancing Script', cursive" }}>
+            Welcome to BLISS
+          </CardTitle>
+          <CardDescription className="text-center">
+            Your digital notebook for goals, wellness, and planning.
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <p className="text-center text-muted-foreground">Please choose a username to get started.</p>
+          <div className="flex w-full items-center space-x-2">
+            <Input 
+              type="text" 
+              placeholder="Username" 
+              value={usernameInput}
+              onChange={(e) => setUsernameInput(e.target.value)}
+              onKeyDown={(e) => e.key === 'Enter' && handleSignup()}
+            />
+            <Button onClick={handleSignup}>Get Started</Button>
+          </div>
+        </CardContent>
+         <CardFooter className="text-center text-xs text-muted-foreground justify-center">
+            <p>Developed by diego - Version: {appVersion}</p>
+        </CardFooter>
+      </Card>
+    </main>
+  );
+}
+
+
+function Dashboard({ username }: { username: string }) {
   const [activeTab, setActiveTab] = useState<ActiveTab>('employment');
   const [date, setDate] = useState<Date | undefined>(new Date());
   const [hourlyWage, setHourlyWage] = useState<string>('25');
@@ -78,14 +117,6 @@ export default function Home() {
     localStorage.setItem('theme', newTheme);
     document.documentElement.classList.toggle('dark', newTheme === 'dark');
   };
-
-  useEffect(() => {
-    setMounted(true);
-    const timer = setTimeout(() => {
-      setShowSplash(false);
-    }, 2000); // Should match the animation duration in splash-screen.tsx
-    return () => clearTimeout(timer);
-  }, []);
 
   useEffect(() => {
     let interval: NodeJS.Timeout | undefined;
@@ -259,14 +290,6 @@ export default function Home() {
     </Button>
   );
 
-  if (!mounted) {
-    return null;
-  }
-
-  if (showSplash) {
-    return <SplashScreen />;
-  }
-
   return (
     <main className="flex min-h-screen flex-col items-center justify-start p-2 sm:p-4 md:p-8 font-body bg-background">
       <Card className="w-full max-w-5xl shadow-2xl rounded-lg border-2 border-black/5 bg-card">
@@ -279,6 +302,10 @@ export default function Home() {
                   <Sun className="h-6 w-6 rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0" />
                   <Moon className="absolute h-6 w-6 rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100" />
               </Button>
+            </div>
+             <div className="flex items-center gap-2 text-sm font-medium">
+                <User className="size-4" />
+                {username}
             </div>
             <div className="flex flex-wrap justify-center gap-1 sm:gap-2">
                 <NavButton tab="calendar" label="Calendar"><CalendarIcon className="size-4" /></NavButton>
@@ -530,4 +557,42 @@ export default function Home() {
       </div>
     </main>
   );
+}
+
+
+export default function Home() {
+  const [showSplash, setShowSplash] = useState(true);
+  const [mounted, setMounted] = useState(false);
+  const [username, setUsername] = useState<string | null>(null);
+
+  useEffect(() => {
+    setMounted(true);
+    const savedUsername = localStorage.getItem('bliss-username');
+    if (savedUsername) {
+      setUsername(savedUsername);
+    }
+    const timer = setTimeout(() => {
+      setShowSplash(false);
+    }, 2000); // Should match the animation duration in splash-screen.tsx
+    return () => clearTimeout(timer);
+  }, []);
+
+  const handleSignup = (newUsername: string) => {
+    localStorage.setItem('bliss-username', newUsername);
+    setUsername(newUsername);
+  };
+  
+  if (!mounted) {
+    return null;
+  }
+
+  if (showSplash) {
+    return <SplashScreen />;
+  }
+  
+  if (!username) {
+    return <WelcomeScreen onSignup={handleSignup} />;
+  }
+
+  return <Dashboard username={username} />;
 }
