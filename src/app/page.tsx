@@ -23,6 +23,23 @@ import {
 } from "@/components/ui/alert-dialog"
 import { db } from '@/lib/firebase';
 import { doc, setDoc, getDoc } from 'firebase/firestore';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu"
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+  DialogDescription,
+  DialogClose,
+} from "@/components/ui/dialog"
+import { Label } from '@/components/ui/label';
+
 
 // In a real app, you would fetch this from your package.json
 const appVersion = "0.01";
@@ -84,7 +101,7 @@ function WelcomeScreen({ onSignup }: { onSignup: (username: string) => void }) {
 }
 
 
-function Dashboard({ username }: { username: string }) {
+function Dashboard({ username, onUsernameChange }: { username: string, onUsernameChange: (newUsername: string) => void }) {
   const [activeTab, setActiveTab] = useState<ActiveTab>('employment');
   const [date, setDate] = useState<Date | undefined>(new Date());
   const [hourlyWage, setHourlyWage] = useState<string>('25');
@@ -97,9 +114,10 @@ function Dashboard({ username }: { username: string }) {
   const [manualEntry, setManualEntry] = useState({ date: new Date().toISOString().split('T')[0], start: '', end: '' });
   const [monthlyNotes, setMonthlyNotes] = useState<MonthlyNotes>({});
   const [theme, setTheme] = useState<Theme>('light');
+  const [isAccountSettingsOpen, setIsAccountSettingsOpen] = useState(false);
+  const [updatedUsername, setUpdatedUsername] = useState(username);
 
-  
-  const currentMonthKey = date ? `${date.getFullYear()}-${date.getMonth()}` : '';
+  const currentMonthKey = date ? `${date.getFullYear()}-${(date.getMonth() + 1).toString().padStart(2, '0')}` : '';
 
   const { toast } = useToast();
 
@@ -127,6 +145,16 @@ function Dashboard({ username }: { username: string }) {
     }
     return () => clearInterval(interval);
   }, [isClockedIn, startTime]);
+
+  const handleAccountUpdate = () => {
+    if (updatedUsername.trim()) {
+      onUsernameChange(updatedUsername.trim());
+      setIsAccountSettingsOpen(false);
+      toast({ title: "Success", description: "Your username has been updated." });
+    } else {
+      toast({ title: "Error", description: "Username cannot be empty.", variant: "destructive" });
+    }
+  };
 
   const handleClockIn = () => {
     if (parseFloat(hourlyWage) > 0) {
@@ -292,6 +320,35 @@ function Dashboard({ username }: { username: string }) {
 
   return (
     <main className="flex min-h-screen flex-col items-center justify-start p-2 sm:p-4 md:p-8 font-body bg-background">
+       <Dialog open={isAccountSettingsOpen} onOpenChange={setIsAccountSettingsOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Account Settings</DialogTitle>
+            <DialogDescription>
+              Update your contact information here.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="grid gap-4 py-4">
+            <div className="grid grid-cols-4 items-center gap-4">
+              <Label htmlFor="username" className="text-right">
+                Username
+              </Label>
+              <Input
+                id="username"
+                value={updatedUsername}
+                onChange={(e) => setUpdatedUsername(e.target.value)}
+                className="col-span-3"
+              />
+            </div>
+          </div>
+          <DialogFooter>
+            <DialogClose asChild>
+              <Button variant="outline">Cancel</Button>
+            </DialogClose>
+            <Button onClick={handleAccountUpdate}>Save changes</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
       <Card className="w-full max-w-5xl shadow-2xl rounded-lg border-2 border-black/5 bg-card">
         <CardHeader className="pb-2 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
             <div className="flex items-center gap-2">
@@ -303,10 +360,19 @@ function Dashboard({ username }: { username: string }) {
                   <Moon className="absolute h-6 w-6 rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100" />
               </Button>
             </div>
-             <div className="flex items-center gap-2 text-sm font-medium">
-                <User className="size-4" />
-                {username}
-            </div>
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="ghost" className="flex items-center gap-2 text-sm font-medium">
+                    <User className="size-4" />
+                    {username}
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent>
+                  <DropdownMenuItem onSelect={() => setIsAccountSettingsOpen(true)}>
+                    Account Settings
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
             <div className="flex flex-wrap justify-center gap-1 sm:gap-2">
                 <NavButton tab="calendar" label="Calendar"><CalendarIcon className="size-4" /></NavButton>
                 <NavButton tab="goals" label="Goals"><Target className="size-4" /></NavButton>
@@ -343,7 +409,7 @@ function Dashboard({ username }: { username: string }) {
                         <CardContent className="p-0 mt-4">
                           <Textarea
                             placeholder="Write your notes for the month here..."
-                            className="ruled-paper h-80 pt-2 text-lg"
+                            className="ruled-paper h-80 p-2 text-lg"
                             value={monthlyNotes[currentMonthKey] || ''}
                             onChange={handleMonthlyNotesChange}
                             disabled={!date}
@@ -362,7 +428,7 @@ function Dashboard({ username }: { username: string }) {
                 <CardContent className="p-0 mt-4">
                   <Textarea
                     placeholder=""
-                    className="ruled-paper h-80 pt-2 text-lg"
+                    className="ruled-paper h-80 p-2 text-lg"
                   />
                 </CardContent>
               </Card>
@@ -376,7 +442,7 @@ function Dashboard({ username }: { username: string }) {
                 <CardContent className="p-0 mt-4">
                   <Textarea
                     placeholder=""
-                    className="ruled-paper h-80 pt-2 text-lg"
+                    className="ruled-paper h-80 p-2 text-lg"
                   />
                 </CardContent>
               </Card>
@@ -457,7 +523,7 @@ function Dashboard({ username }: { username: string }) {
                     <CardContent>
                        <Textarea
                           placeholder="Write your employment notes here..."
-                          className="ruled-paper h-40 pt-2 text-lg"
+                          className="ruled-paper h-40 p-2 text-lg"
                         />
                     </CardContent>
                   </Card>
@@ -577,7 +643,7 @@ export default function Home() {
     return () => clearTimeout(timer);
   }, []);
 
-  const handleSignup = (newUsername: string) => {
+  const handleUsernameChange = (newUsername: string) => {
     localStorage.setItem('bliss-username', newUsername);
     setUsername(newUsername);
   };
@@ -591,8 +657,8 @@ export default function Home() {
   }
   
   if (!username) {
-    return <WelcomeScreen onSignup={handleSignup} />;
+    return <WelcomeScreen onSignup={handleUsernameChange} />;
   }
 
-  return <Dashboard username={username} />;
+  return <Dashboard username={username} onUsernameChange={handleUsernameChange} />;
 }

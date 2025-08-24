@@ -76,7 +76,6 @@
     line-height: 1.75rem; /* Matches background-size */
     border: none;
     resize: none;
-    padding: 0;
   }
   
   .ruled-paper:focus-visible {
